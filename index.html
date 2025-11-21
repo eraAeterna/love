@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+    
+  <body>
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cartita para mi Beth</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+</head>
+
+<body>
+  <img src="kkkk (1).png" class="carta-imagen" alt="Carta">
+<div class="hero-section">
+    <div class="hero-content">
+    <h2 class="carta-titulo">Mi Elizabeth</h2>
+    <p class="carta-parrafo">Estos 30 días han sido los mejores a tu lado...</p>
+    <p class="carta-parrafo">No hay palabras que sean justas para nombrar la luz que en ti yo encuentro...</p>
+    <p class="carta-parrafo">Tu amor no es esa brisa momentanea, es un gusto de un refugio seguro, en paz y amornía.</p>
+    <p class="carta-parrafo">Agradezco el regalo de tu entrega, la fe que a mi alma llega, la promesa implícita en cada día.</p>
+    <p class="carta-parrafo">Eres mi inspiración, mi motivación, eres esa fuerza que impulsa mi ser a hacer un mejor hombre para ti.</p>
+    <p class="carta-parrafo">Eres la prueba viva de que la espera siempre vale la pena, inagotable.</p>
+    <p class="carta-parrafo">Mi constante, la que siempre está para mí, la que me escucha cuando nadie lo hace, a donde huyo cuando quiero escapar del mundo;</p>
+    <p class="carta-parrafo">Lo que alguna vez soñé hecho realidad; lo mejor que me ha pasado y lo mejor de todo, mi novia.</p>
+    <p class="carta-parrafo">Jamás me bastarán las palabras para expresarme lo mucho que estoy agradecido con la vida de haberte puesto en mi camino.</p>
+    <p class="carta-parrafo">Lo tan afortunado que soy de tener a una mujer como tu a mi lado.</p>
+    <p class="carta-parrafo">Gracias por ser mi compañera, mi amiga, mi confidente y mi amor.</p>
+    <p class="carta-firma">Te ama tanto tu novio Kenner</p>
+  </div>
+
+  <canvas id="fire-overlay"></canvas>
+    <canvas id="hearts-canvas"></canvas>
+
+
+  <script type="x-shader/x-vertex" id="vertShader">
+    precision mediump float;
+
+        varying vec2 vUv;
+        attribute vec2 a_position;
+
+        void main() {
+            vUv = a_position;
+            gl_Position = vec4(a_position, 0.0, 1.0);
+        }
+    </script>
+
+  <script type="x-shader/x-fragment" id="fragShader">
+    precision mediump float;
+
+        varying vec2 vUv;
+        uniform vec2 u_resolution;
+        uniform float u_progress;
+        uniform float u_time;
+        uniform sampler2D u_text;
+
+        float rand(vec2 n) {
+            return fract(cos(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
+        }
+
+        float noise(vec2 n) {
+            const vec2 d = vec2(0., 1.);
+            vec2 b = floor(n), f = smoothstep(vec2(0.0), vec2(1.0), fract(n));
+            return mix(mix(rand(b), rand(b + d.yx), f.x), mix(rand(b + d.xy), rand(b + d.yy), f.x), f.y);
+        }
+
+        float fbm(vec2 n) {
+            float total = 0.0, amplitude = .4;
+            for (int i = 0; i < 4; i++) {
+                total += noise(n) * amplitude;
+                n += n;
+                amplitude *= 0.6;
+            }
+            return total;
+        }
+
+
+        void main() {
+            vec2 uv = vUv;
+            uv.x *= min(1., u_resolution.x / u_resolution.y);
+            uv.y *= min(1., u_resolution.y / u_resolution.x);
+
+            vec2 screenUv = vUv * 0.5 + 0.5;
+            screenUv.y = 1.0 - screenUv.y;
+
+            float t = u_progress;
+
+            vec4 textColor = texture2D(u_text, screenUv);
+            vec3 color = textColor.rgb;
+
+            float main_noise = 1. - fbm(.75 * uv + 10. - vec2(.3, .9 * t));
+
+            float paper_darkness = smoothstep(main_noise - .1, main_noise, t);
+            color -= vec3(.99, .95, .99) * paper_darkness;
+
+            vec3 fire_color = fbm(6. * uv - vec2(0., .005 * u_time)) * vec3(6., 1.4, .0);
+            float show_fire = smoothstep(.4, .9, fbm(10. * uv + 2. - vec2(0., .005 * u_time)));
+            show_fire += smoothstep(.7, .8, fbm(.5 * uv + 5. - vec2(0., .001 * u_time)));
+
+            float fire_border = .02 * show_fire;
+            float fire_edge = smoothstep(main_noise - fire_border, main_noise - .5 * fire_border, t);
+            fire_edge *= (1. - smoothstep(main_noise - .5 * fire_border, main_noise, t));
+            color += fire_color * fire_edge;
+
+            float opacity = 1. - smoothstep(main_noise - .0005, main_noise, t);
+
+            gl_FragColor = vec4(color, opacity);
+        }
+    </script>
+</body>
+    <script  src="./script.js"></script>
+  </body>
+  
+</html>
